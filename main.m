@@ -124,18 +124,29 @@ for t = 1:N
     aod_estimated = aod + csi_error_deg;
 
     for u = 1:U
-        tx_signal = ones(10,1);
+        % --- OFDM Transmitter (PHY DL): IFFT + Cyclic Prefix ---
+        raw_symbols    = (2*randi([0 1], cfg.total_subcarriers, 1)-1) + ...
+                         1j*(2*randi([0 1], cfg.total_subcarriers, 1)-1);
+        [tx_signal, ~] = generate_ofdm(cfg, raw_symbols);
 
-        % Beamforming: steer toward estimated angle, UE is at actual angle
-        % bf_gain now varies per user (angle mismatch reduces gain)
-        [~, bf_gain] = beamforming(cfg, tx_signal, aod_estimated(u), aod(u));
+        % --- Beamforming: angle-dependent array gain ---
+        [tx_bf, bf_gain] = beamforming(cfg, tx_signal, aod_estimated(u), aod(u));
 
-        % 3GPP TR 38.901 Channel - each call draws fresh fading/shadow
-        % distances(u) differs per user -> different path loss per user
-        [~, sinr_u, ~] = apply_channel_38901(cfg, tx_signal, distances(u), bf_gain);
-        sinr_all(u)    = sinr_u;
+        % --- 3GPP TR 38.901 Channel ---
+        % NOTE: BF gain intentionally excluded from SINR (see apply_channel_38901.m).
+        % In a real system, beamforming gain improves received SNR and is captured
+        % through higher effective Ec/No in the link budget. Here we model it
+        % separately to avoid double-counting with the path loss calibration.
+        [rx_signal, sinr_u, ~] = apply_channel_38901(cfg, tx_bf(:,1), distances(u), bf_gain);
 
-        % Link Adaptation: MCS selected from actual SINR this TTI
+        % --- OFDM Receiver (PHY UL feedback path): Remove CP + FFT ---
+        rx_symbols  = receive_ofdm(cfg, rx_signal);   %#ok<NASGU>
+        % rx_symbols would feed channel estimation / equalizer in full impl.
+        % Here SINR is computed analytically (standard in system-level sims).
+
+        sinr_all(u) = sinr_u;
+
+        % --- Link Adaptation: MCS from measured SINR ---
         sinr_dB_u         = 10*log10(sinr_u);
         [mcs_u, bits_u, ~]= select_mcs(cfg, sinr_dB_u);
         mcs_all(u)        = mcs_u;

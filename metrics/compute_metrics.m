@@ -34,7 +34,6 @@ metrics.M2M_avg_mcs   = mean(mean(results.mcs(:,m2m)));
 
 metrics.H2H_harq_retx = mean(mean(results.harq_retx(:,h2h)));
 metrics.M2M_harq_retx = mean(mean(results.harq_retx(:,m2m)));
-metrics.M2M_harq_retx = mean(mean(results.harq_retx(:,m2m)));
 
 metrics.H2H_bler      = mean(mean(results.bler(:,h2h)));
 metrics.M2M_bler      = mean(mean(results.bler(:,m2m)));

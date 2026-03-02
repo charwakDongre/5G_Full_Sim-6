@@ -19,7 +19,7 @@ cfg.num_subcarriers  = 12;
 cfg.total_subcarriers= cfg.num_RBs * cfg.num_subcarriers;
 cfg.CP_length_us     = 4.7;
 cfg.TTI_duration     = 1e-3;
-cfg.num_TTI          = 500;
+cfg.num_TTI          = 2000;   % Extended for statistical confidence
 cfg.bandwidth_RB     = 180e3;
 %% MASSIVE MIMO
 cfg.num_TX_antennas  = 64;
@@ -38,7 +38,7 @@ cfg.tx_power_dBm     = 23;
 cfg.tx_power_W       = 10^((23-30)/10);
 %% UE MOBILITY
 cfg.UE_speed_H2H_ms  = 3 * 1000/3600;   % 3 km/h pedestrian
-cfg.UE_speed_M2M_ms  = 0;               % Static IoT
+cfg.UE_speed_M2M_ms  = 0;               % Static IoT (set >0 for mobile M2M scenarios)
 %% MAC - MCS TABLE (3GPP TS 38.214 Table 5.1.3.1-1 simplified)
 % Columns: [MCS_index, modulation_order, code_rate, bits_per_RB]
 cfg.MCS_table = [

@@ -2,6 +2,34 @@ function [rx_signal, sinr, channel_gain] = apply_channel_38901(cfg, tx_signal, .
                                             distance_m, bf_gain)
 % apply_channel_38901.m - 3GPP TR 38.901 UMa NLOS Channel Model
 %
+% =========================================================================
+% DESIGN NOTES — read before modifying
+% =========================================================================
+% 1. BEAMFORMING GAIN IN SINR (intentional exclusion)
+%    BF gain (from beamforming.m) is applied to the TX signal waveform
+%    but NOT added to the SINR formula. Reason: the 3GPP path loss model
+%    (TR 38.901) is calibrated assuming typical array gain is already
+%    embedded in the link budget. Adding it again would double-count and
+%    push all users to the 30dB SINR cap regardless of distance or fading.
+%    In a full link-budget model, BF gain would reduce the effective path
+%    loss (NTx*NRx gain subtracted from PL_dB). Both approaches are valid;
+%    we chose the simpler one for system-level simulation clarity.
+%
+% 2. ICI MODEL (fixed power floor, not proportional)
+%    ICI is modelled as fixed interference from 6 neighbour cells at ISD=500m.
+%    Using ICI = fraction * own_signal (common shortcut) makes SINR a
+%    constant regardless of distance — we explicitly avoid this.
+%
+% 3. NOISE BANDWIDTH
+%    Noise is computed per-RB (180 kHz), not over total system bandwidth.
+%    This matches the reference bandwidth used in 3GPP link simulations.
+%
+% 4. STATIC M2M
+%    M2M UE speed = 0 m/s (IoT sensors). To simulate mobile M2M (e.g.
+%    vehicle IoT), set cfg.UE_speed_M2M_ms > 0 in system_config.m.
+%    The update_mobility.m function already supports this — no other
+%    changes needed.
+% =========================================================================
 % SINR MODEL NOTES:
 %   - Beamforming gain is NOT added to SINR directly (it is already
 %     captured through higher effective tx power in the path loss calibration)
